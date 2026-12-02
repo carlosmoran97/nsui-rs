@@ -25,8 +25,8 @@ cat > "$task_app/Contents/Info.plist" <<'PLIST'
   <key>CFBundleName</key><string>NSUI for Mac</string>
   <key>CFBundleDisplayName</key><string>NSUI for Mac</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.2.0</string>
-  <key>CFBundleVersion</key><string>2</string>
+  <key>CFBundleShortVersionString</key><string>0.2.1</string>
+  <key>CFBundleVersion</key><string>3</string>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSSupportsAutomaticGraphicsSwitching</key><true/>

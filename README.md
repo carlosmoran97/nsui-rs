@@ -79,6 +79,10 @@ The default output is `offline-source/nsui-rust-source.tar.gz`. A bundle with as
 
 Each game needs its own unique ID. New projects derive one in the F0000–FFFFF range from the ROM CRC; review it for collisions with installed titles. Reuse an ID when updating that game. Select the correct GBA EEPROM save type when its signature cannot establish the size. Unsupported NES VC mappers are rejected with another engine suggested.
 
+Version 0.2.1 fixes GBA Virtual Console save persistence for 128 KiB Flash games, including Pokémon FireRed/LeafGreen, Ruby/Sapphire and Emerald. Earlier builds kept the base application's 192 KiB SD save allocation; these games require 257 KiB (`0x40400`) for two save copies and their headers. The export now sets the size from the effective save type, including manual overrides and IPS patches, in both the NCCH exheader and CIA installer metadata. The build report records the selected save type and allocation. This restores the size adjustment in original NSUI's `frmGBAInject.cs`.
+
+Rebuild affected CIAs with the updated app. Save in the game's own menu, then exit through HOME so AGB_FIRM can flush the save to SD ([format documentation](https://docs.mikage.app/3DS_Virtual_Console/#nand-savegame)). Existing installations may retain an undersized save file; back up any available save before removing or reinstalling a title. A new build cannot recover progress already lost on the console.
+
 Exports require a 3DS with custom firmware, as with the original NSUI. Output is unencrypted and uses public test signatures, not Nintendo production signatures. Input limits are 512 MiB for ROMs and 32 MiB for GBA. Hash verification does not establish physical-console compatibility; hardware testing remains necessary.
 
 ## Scope of the Rust helper ports

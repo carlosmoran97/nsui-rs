@@ -109,6 +109,62 @@ fn native_pipeline_exports_and_detects_corruption() {
     assert_eq!(count, if all { 44 } else { 6 });
 }
 
+#[test]
+#[ignore = "Requires locally imported NSUI resources"]
+fn gba_flash_saves_fit_both_sd_slots() {
+    let runtime = Runtime::discover(None).unwrap();
+    let temp = tempfile::tempdir().unwrap();
+    for (name, signature, override_type, flag, allocation) in [
+        ("firered", "FLASH1M_V103", None, 11, 0x40400u64),
+        ("rtc", "FLASH1M_V103 SIIRTC_V001", None, 10, 0x40400),
+        ("sanyo_override", "SRAM_V110", Some(13), 13, 0x40400),
+        ("smaller_override", "FLASH1M_V103", Some(9), 9, 0x30000),
+        ("no_save", "", None, 15, 0x30000),
+        ("ips_flash", "", None, 11, 0x40400),
+    ] {
+        let mut data = fixture("gba");
+        data[0x200..0x200 + signature.len()].copy_from_slice(signature.as_bytes());
+        let path = temp.path().join(format!("{name}.gba"));
+        fs::write(&path, &data).unwrap();
+        let mut p = Project::from_rom(&path, Some("gba")).unwrap();
+        p.gba_save_type = override_type;
+        if name == "ips_flash" {
+            let patch_path = temp.path().join("save-library.ips");
+            fs::write(&patch_path, b"PATCH\x00\x02\x00\x00\x0cFLASH1M_V103EOF").unwrap();
+            p.patches.push(patch_path);
+        }
+        let output = temp.path().join(format!("{name}.cia"));
+        let report = build::export(&p, &runtime, &output, false, &mut |_| {}).unwrap();
+        let save = report.gba_save.unwrap();
+        assert_eq!(save.footer_type, flag);
+        assert_eq!(save.sd_save_size, allocation);
+        let cia = fs::read(&output).unwrap();
+        let ncch = container::first_content(&cia).unwrap();
+        let exheader_save_size = u64::from_le_bytes(ncch[0x3c0..0x3c8].try_into().unwrap());
+        assert_eq!(
+            exheader_save_size, allocation,
+            "{name}: exheader allocation"
+        );
+        // Check the installer metadata independently of the exheader/report.
+        let read32 =
+            |offset| u32::from_le_bytes(cia[offset..offset + 4].try_into().unwrap()) as usize;
+        let align = |n: usize| (n + 63) & !63;
+        let ticket = align(align(read32(0)) + read32(8));
+        let tmd = align(ticket + read32(12));
+        let tmd_save_size = read32(tmd + 0x140 + 0x5a);
+        assert_eq!(tmd_save_size as u64, allocation, "{name}: TMD allocation");
+        let exefs = u32::from_le_bytes(ncch[0x1a0..0x1a4].try_into().unwrap()) as usize * 512;
+        let code_offset =
+            u32::from_le_bytes(ncch[exefs + 8..exefs + 12].try_into().unwrap()) as usize;
+        let footer = exefs + 512 + code_offset + data.len();
+        assert_eq!(ncch[footer + 8], flag, "{name}: selected save chip");
+        if (10..=13).contains(&flag) {
+            assert!(exheader_save_size >= 2 * (0x200 + 0x20000));
+        }
+        eprintln!("OK: GBA save allocation / {name}");
+    }
+}
+
 fn verify_injected_files(_runtime: &Runtime, p: &Project, cia: &[u8], root: &Path, layout: Layout) {
     let ncch = container::first_content(cia).unwrap();
     let original = fs::read(&p.rom).unwrap();

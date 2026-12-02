@@ -84,6 +84,12 @@ impl Runtime {
 }
 
 #[derive(Debug, Serialize)]
+pub struct GbaSaveConfig {
+    pub footer_type: u8,
+    pub sd_save_size: u64,
+}
+
+#[derive(Debug, Serialize)]
 pub struct BuildReport {
     pub output: PathBuf,
     pub platform: String,
@@ -94,6 +100,8 @@ pub struct BuildReport {
     pub base_sha256: String,
     pub cia_sha256: String,
     pub cia: container::CiaInfo,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gba_save: Option<GbaSaveConfig>,
     pub warnings: Vec<String>,
     pub hardware_tested: bool,
 }
@@ -225,7 +233,13 @@ pub fn export(
     )?;
     fs::create_dir_all(work.join("romfs"))?;
     log("Injecting ROM and settings".into());
-    inject(p, runtime, engine, &data, work)?;
+    let gba_save = inject(p, runtime, engine, &data, work)?;
+    if let Some(save) = &gba_save {
+        log(format!(
+            "GBA save type {} · SD save allocation {} bytes (0x{:X})",
+            save.footer_type, save.sd_save_size, save.sd_save_size
+        ));
+    }
     log("Generating HOME Menu artwork".into());
     let default = artwork::default_banner(&p.short_title, platform.name);
     let icon = if let Some(path) = &p.icon {
@@ -369,6 +383,7 @@ pub fn export(
         base_sha256: base_hash,
         cia_sha256: format!("{:x}", Sha256::digest(&result)),
         cia,
+        gba_save,
         warnings: info.warnings,
         hardware_tested: false,
     };
@@ -433,8 +448,15 @@ pub fn helper(name: &str, args: &[String], working_dir: &Path) -> Result<String>
         _ => anyhow::bail!("Unknown Rust helper: {name}"),
     }
 }
-fn inject(p: &Project, r: &Runtime, e: Engine, data: &[u8], work: &Path) -> Result<()> {
+fn inject(
+    p: &Project,
+    r: &Runtime,
+    e: Engine,
+    data: &[u8],
+    work: &Path,
+) -> Result<Option<GbaSaveConfig>> {
     let dir = work.join("romfs");
+    let mut gba_save = None;
     match e.layout {
         Layout::GbaVc => {
             ensure!(
@@ -455,6 +477,24 @@ fn inject(p: &Project, r: &Runtime, e: Engine, data: &[u8], work: &Path) -> Resu
                 Some(n) => n,
                 None => rom::gba_save_flag(data)?,
             };
+            // AGB_FIRM's SD file holds two copies of the save, each with a
+            // 0x200-byte header. The base's 0x30000 allocation is too small for
+            // 128 KiB Flash. Original NSUI sets exheader[0x1c0] to 0x40400 for
+            // these games (frmGBAInject.cs:1235); use the effective footer type
+            // so overrides and IPS-patched save libraries get the same size.
+            let sd_save_size = if (10..=13).contains(&footer[8]) {
+                2 * (0x200 + 0x20000u64)
+            } else {
+                0x30000
+            };
+            let mut exheader = fs::read(work.join("exheader.bin"))?;
+            ensure!(exheader.len() >= 0x800, "Truncated GBA exheader");
+            exheader[0x1c0..0x1c8].copy_from_slice(&sd_save_size.to_le_bytes());
+            fs::write(work.join("exheader.bin"), exheader)?;
+            gba_save = Some(GbaSaveConfig {
+                footer_type: footer[8],
+                sd_save_size,
+            });
             footer[32] = 255 - p.gba_ghosting;
             if p.gba_original_colors {
                 let colors = r.bytes("code_bin_gba_color_patch_original.bin")?;
@@ -543,7 +583,7 @@ fn inject(p: &Project, r: &Runtime, e: Engine, data: &[u8], work: &Path) -> Resu
             }
         }
     }
-    Ok(())
+    Ok(gba_save)
 }
 fn safe_name(s: &str) -> String {
     s.chars()
@@ -788,4 +828,47 @@ fn silent_wav() -> Vec<u8> {
     wav.extend_from_slice(&size.to_le_bytes());
     wav.resize(44 + size as usize, 0);
     wav
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn flash_128k_injection_expands_save_allocation_without_private_assets() {
+        let temp = tempfile::tempdir().unwrap();
+        fs::create_dir(temp.path().join("assets")).unwrap();
+        fs::create_dir(temp.path().join("exefs")).unwrap();
+        fs::write(temp.path().join("assets/code_bin_footer_gba.bin"), [0; 864]).unwrap();
+        let runtime = Runtime {
+            root: temp.path().to_path_buf(),
+        };
+        let engine = catalog::platform("gba").unwrap().engine("vc").unwrap();
+        let mut data = vec![0; 1024];
+        data[0x200..0x20c].copy_from_slice(b"FLASH1M_V103");
+        for override_type in [None, Some(10), Some(11), Some(12), Some(13), Some(9)] {
+            let p = Project {
+                gba_save_type: override_type,
+                gba_original_colors: false,
+                ..Project::default()
+            };
+            let mut expected = vec![0xa5; 0x800];
+            expected[0x1c0..0x1c8].copy_from_slice(&0x30000u64.to_le_bytes());
+            fs::write(temp.path().join("exheader.bin"), &expected).unwrap();
+            let save = inject(&p, &runtime, engine, &data, temp.path())
+                .unwrap()
+                .unwrap();
+            let allocation = if override_type == Some(9) {
+                0x30000u64
+            } else {
+                0x40400
+            };
+            expected[0x1c0..0x1c8].copy_from_slice(&allocation.to_le_bytes());
+            assert_eq!(
+                fs::read(temp.path().join("exheader.bin")).unwrap(),
+                expected
+            );
+            assert_eq!(save.sd_save_size, allocation);
+        }
+    }
 }

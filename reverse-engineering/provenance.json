@@ -40,7 +40,7 @@
       "sha256": "603a2540afb223eb5621534ea5e212be9538f4c95bed29fa0c95c9cbe1e9fff3"
     }
   ],
-  "application_version": "0.2.0",
+  "application_version": "0.2.1",
   "runtime_helpers": "In-process Rust library implementations; no C/C++ helpers or OpenSSL dylibs",
   "resource_import": "Direct Rust PE/.NET .resources reader; no execution or deserialization; 348 hashes match reference",
   "offline_dependencies": {

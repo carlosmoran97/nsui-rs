@@ -1,6 +1,6 @@
 {
   "date": "2026-12-01",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "target": "aarch64-apple-darwin",
   "subagents": {
     "count": 4,
@@ -14,10 +14,10 @@
     "decompilation_needed_for_helpers": false
   },
   "workspace_tests": {
-    "passed": 31,
+    "passed": 32,
     "failed": 0,
-    "ignored_reference_or_resource_tests": 8,
-    "log": "test-output/final-rust-tests.log"
+    "ignored_reference_or_resource_tests": 9,
+    "log": "test-output/gba-save-workspace-tests.log"
   },
   "end_to_end": {
     "engine_exports_passed": 44,
@@ -30,7 +30,8 @@
       "ExeFS section hashes",
       "full IVFC RomFS tree",
       "corruption rejection"
-    ]
+    ],
+    "version": "0.2.0"
   },
   "offline_builds": {
     "empty_cargo_cache": true,
@@ -43,7 +44,8 @@
       "test-output/empty-cache-offline-build.log",
       "test-output/offline-source-build.log",
       "test-output/offline-source-doctor.log"
-    ]
+    ],
+    "version": "0.2.0"
   },
   "resource_import": {
     "resources": 348,
@@ -52,7 +54,8 @@
   },
   "clippy": {
     "warnings": 0,
-    "workspace_all_targets": true
+    "workspace_all_targets": true,
+    "log": "test-output/gba-save-clippy.log"
   },
   "reference_comparisons": {
     "base_cxi_identical": 38,
@@ -63,5 +66,43 @@
   },
   "hardware_tested": false,
   "scope": "Current NSUI unencrypted workflows; each helper README documents broader unsupported upstream commands",
-  "original_emulator_cores": "Remain local NSUI resource inputs, not rewritten emulators"
+  "original_emulator_cores": "Remain local NSUI resource inputs, not rewritten emulators",
+  "gba_save_persistence_fix": {
+    "version": "0.2.1",
+    "original_nsui_reference": "frmGBAInject.cs:1235-1238, exheader offsets 449 and 450 set to 4 for FLASH_1M",
+    "reported_cia_title_id": "000400000F761C00",
+    "reported_cia_footer_type": 11,
+    "reported_cia_sd_save_size": 196608,
+    "required_flash_128k_sd_save_size": 263168,
+    "reproduced_failure_before_fix": true,
+    "asset_free_regression_test_passed": true,
+    "save_export_cases_passed": 6,
+    "checks": [
+      "automatic FLASH1M detection",
+      "RTC",
+      "manual Sanyo override",
+      "manual smaller save override",
+      "no-save ROM",
+      "IPS-added save library",
+      "NCCH exheader allocation",
+      "CIA TMD installer allocation"
+    ],
+    "current_version_layout_exports_passed": 6,
+    "log": "test-output/gba-save-pipeline.log",
+    "hardware_tested": false,
+    "rebuilt_reported_rom": {
+      "rom_sha256": "3d0c79f1627022e18765766f6cb5ea067f6b5bf7dca115552189ad65a5c3a8ac",
+      "cia_sha256": "573680cb956c49125d81966cb86541144dad899ac409adacddb641d4749bc16c",
+      "title_id": "000400000F761C00",
+      "version": [
+        1,
+        0,
+        1
+      ],
+      "save_type": 11,
+      "sd_save_size": 263168,
+      "original_rom_bytes_preserved": true,
+      "independent_native_ctrtool_log": "test-output/firered-save-fix-ctrtool.log"
+    }
+  }
 }
