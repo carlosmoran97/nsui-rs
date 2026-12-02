@@ -1,0 +1,2 @@
+# Diff context in upstream patches must retain its original whitespace.
+*.patch -whitespace

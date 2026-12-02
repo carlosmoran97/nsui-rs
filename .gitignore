@@ -1,0 +1,22 @@
+/target/
+# NSUI's recovered resources stay local; only the font and hash manifest are published.
+/assets/*
+!/assets/fonts/
+!/assets/manifest.json
+/tools/native/
+/tools/dotnet/
+/tools/dotnet-home/
+/tools/ilspy/
+/tools/upstream/
+/tools/*.zip
+/tools/*.json
+/tools/*.log
+/tools/dotnet-install.sh
+/reverse-engineering/decompiled/
+/reverse-engineering/*.log
+/reverse-engineering/injection-paths.txt
+/dist/
+/test-output/
+.DS_Store
+__pycache__/
+*.pyc

@@ -1,0 +1,90 @@
+diff --git a/makerom/src/cia.c b/makerom/src/cia.c
+index 95eb2c4..77be5f0 100644
+--- a/makerom/src/cia.c
++++ b/makerom/src/cia.c
+@@ -329,11 +329,11 @@ int GetTmdDataFromNcch(cia_settings *ciaset, u8 *ncch, ncch_info *ncch_ctx, u8 *
+ 	// If this is a CXI, and we have to pull version major from exheader...
+ 	if(!ciaset->content.IsCfa && ciaset->common.useCxiRemasterVersion){
+ 		// Setting remaster ver
+-		ciaset->common.titleVersion[VER_MAJOR] = GetRemasterVersion_frm_exhdr(exhdr);
++		ciaset->common.titleVersion[TITLE_VER_MAJOR] = GetRemasterVersion_frm_exhdr(exhdr);
+ 	}
+ 	
+ 	// Calculate u16 title version
+-	ciaset->tmd.version = ciaset->tik.version = SetupVersion(ciaset->common.titleVersion[VER_MAJOR],ciaset->common.titleVersion[VER_MINOR],ciaset->common.titleVersion[VER_MICRO]);
++	ciaset->tmd.version = ciaset->tik.version = SetupVersion(ciaset->common.titleVersion[TITLE_VER_MAJOR],ciaset->common.titleVersion[TITLE_VER_MINOR],ciaset->common.titleVersion[TITLE_VER_MICRO]);
+ 
+ 	free(exhdr);
+ 	return result;
+diff --git a/makerom/src/user_settings.c b/makerom/src/user_settings.c
+index c0d78f9..39705f7 100644
+--- a/makerom/src/user_settings.c
++++ b/makerom/src/user_settings.c
+@@ -495,9 +495,9 @@ int SetArgument(int argc, int i, char *argv[], user_settings *set)
+ 			fprintf(stderr, "[SETTING ERROR] Version: '%d' is too large, max: '%d'\n", ver, VER_MAX);
+ 			return USR_BAD_ARG;
+ 		}
+-		set->cia.titleVersion[VER_MAJOR] = (ver >> 10) & VER_MAJOR_MAX;
+-		set->cia.titleVersion[VER_MINOR] = (ver >> 4) & VER_MINOR_MAX;
+-		set->cia.titleVersion[VER_MICRO] = ver & VER_MICRO_MAX;
++		set->cia.titleVersion[TITLE_VER_MAJOR] = (ver >> 10) & VER_MAJOR_MAX;
++		set->cia.titleVersion[TITLE_VER_MINOR] = (ver >> 4) & VER_MINOR_MAX;
++		set->cia.titleVersion[TITLE_VER_MICRO] = ver & VER_MICRO_MAX;
+ 		return 2;
+ 	}
+ 	else if (strcmp(argv[i], "-major") == 0) {
+@@ -511,7 +511,7 @@ int SetArgument(int argc, int i, char *argv[], user_settings *set)
+ 			fprintf(stderr, "[SETTING ERROR] Major version: '%d' is too large, max: '%d'\n", ver, VER_MAJOR_MAX);
+ 			return USR_BAD_ARG;
+ 		}
+-		set->cia.titleVersion[VER_MAJOR] = ver;
++		set->cia.titleVersion[TITLE_VER_MAJOR] = ver;
+ 		return 2;
+ 	}
+ 	else if (strcmp(argv[i], "-minor") == 0) {
+@@ -525,7 +525,7 @@ int SetArgument(int argc, int i, char *argv[], user_settings *set)
+ 			fprintf(stderr, "[SETTING ERROR] Minor version: '%d' is too large, max: '%d'\n", ver, VER_MINOR_MAX);
+ 			return USR_BAD_ARG;
+ 		}
+-		set->cia.titleVersion[VER_MINOR] = ver;
++		set->cia.titleVersion[TITLE_VER_MINOR] = ver;
+ 		return 2;
+ 	}
+ 	else if (strcmp(argv[i], "-micro") == 0) {
+@@ -540,7 +540,7 @@ int SetArgument(int argc, int i, char *argv[], user_settings *set)
+ 			fprintf(stderr, "[SETTING ERROR] Micro version: '%d' is too large, max: '%d'\n", ver, VER_MICRO_MAX);
+ 			return USR_BAD_ARG;
+ 		}
+-		set->cia.titleVersion[VER_MICRO] = ver;
++		set->cia.titleVersion[TITLE_VER_MICRO] = ver;
+ 		return 2;
+ 	}
+ 	else if (strcmp(argv[i], "-dver") == 0) {
+@@ -554,8 +554,8 @@ int SetArgument(int argc, int i, char *argv[], user_settings *set)
+ 			fprintf(stderr, "[SETTING ERROR] Data version: '%d' is too large, max: '%d'\n", ver, VER_DVER_MAX);
+ 			return USR_BAD_ARG;
+ 		}
+-		set->cia.titleVersion[VER_MAJOR] = (ver >> 6) & VER_MAJOR_MAX;
+-		set->cia.titleVersion[VER_MINOR] = ver & VER_MINOR_MAX;
++		set->cia.titleVersion[TITLE_VER_MAJOR] = (ver >> 6) & VER_MAJOR_MAX;
++		set->cia.titleVersion[TITLE_VER_MINOR] = ver & VER_MINOR_MAX;
+ 		return 2;
+ 	}
+ 	else if (strcmp(argv[i], "-deviceid") == 0) {
+diff --git a/makerom/src/user_settings.h b/makerom/src/user_settings.h
+index 4555f93..eca9fb8 100644
+--- a/makerom/src/user_settings.h
++++ b/makerom/src/user_settings.h
+@@ -8,9 +8,9 @@ typedef enum
+ 
+ typedef enum
+ {
+-	VER_MAJOR,
+-	VER_MINOR,
+-	VER_MICRO
++	TITLE_VER_MAJOR,
++	TITLE_VER_MINOR,
++	TITLE_VER_MICRO
+ } title_ver_index;
+ 
+ typedef enum

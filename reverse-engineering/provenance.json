@@ -1,0 +1,43 @@
+{
+  "original": {
+    "filename": "New Super Ultimate Injector for 3DS.exe",
+    "size": 390249472,
+    "sha256": "1df53d76ab6c6bae4cf4081351b1cf04ada52d23328b3e1b25c679da05c1b424"
+  },
+  "decompiler": "ILSpyCmd 9.1.0.7988 on local .NET 8.0.428 (ARM64)",
+  "recovered_csharp_files": 251,
+  "recovered_csharp_lines": 204346,
+  "tools": [
+    {
+      "name": "makerom",
+      "upstream": "https://github.com/3DSGuy/Project_CTR",
+      "version_or_commit": "v0.19.0",
+      "arch": "arm64",
+      "sha256": "5cfa2e31e797cae4d204debeec22db67d07931b1f998b1785dc9be857d17fb68",
+      "source_commit": "e8f5f529c54ff9b22a2491a480ffa69206bf7b19",
+      "local_patch": "tools/patches/makerom-title-version.patch",
+      "build": "native clang / bundled dependencies"
+    },
+    {
+      "name": "ctrtool",
+      "upstream": "https://github.com/3DSGuy/Project_CTR",
+      "version_or_commit": "v1.3.0",
+      "arch": "arm64",
+      "sha256": "e4bae2eb1b254af5f4849d5807c92b3caff768fab5d5ead5f50ca0fe4ac7ff81"
+    },
+    {
+      "name": "3dstool",
+      "upstream": "https://github.com/dnasdw/3dstool",
+      "version_or_commit": "e31a569b130d30eccd3f41ef5691cb2aca77e4f6",
+      "arch": "arm64",
+      "sha256": "b275304cb7e2851423a84b028f55d4aacfafe0443fa5d5f45666e1a7062f4b55"
+    },
+    {
+      "name": "bannertool",
+      "upstream": "https://github.com/Epicpkmn11/bannertool",
+      "version_or_commit": "51dac927a4c43de769900d91fd3cb6142295263f",
+      "arch": "arm64",
+      "sha256": "603a2540afb223eb5621534ea5e212be9538f4c95bed29fa0c95c9cbe1e9fff3"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-01",
+  "target": "aarch64-apple-darwin",
+  "original_exe_unchanged": true,
+  "decompilation": {
+    "csharp_files": 251,
+    "csharp_lines": 204346
+  },
+  "full_engine_pipeline": {
+    "platforms": 22,
+    "engine_exports_passed": 44,
+    "log": "test-output/pipeline-all.log",
+    "checks": [
+      "title ID",
+      "title version 2.3.4",
+      "content SHA-256",
+      "NCCH exheader and filesystem superblock hashes",
+      "corruption rejection",
+      "no output overwrite by default"
+    ]
+  },
+  "current_test_suite": {
+    "passed": true,
+    "tests": 8,
+    "engine_exports": 6,
+    "checks_include": [
+      "exact injected ROM bytes for each layout",
+      "ROM path",
+      "GBA footer",
+      "RetroArch button mapping",
+      "resolved standalone config templates"
+    ],
+    "log": "test-output/cargo-test.log"
+  },
+  "clippy": {
+    "warnings": 0,
+    "all_targets": true,
+    "log": "test-output/clippy.log"
+  },
+  "gui": {
+    "native_window_opened": true,
+    "artwork_preview_visible": true,
+    "native_file_picker_verified": true
+  },
+  "hardware_tested": false,
+  "feature_parity": "Initial functional port; missing Windows workflows listed in README.md"
+}
