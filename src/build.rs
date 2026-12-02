@@ -12,7 +12,6 @@ use std::{
     collections::BTreeMap,
     fs,
     path::{Path, PathBuf},
-    process::Command,
 };
 
 #[derive(Clone, Debug)]
@@ -35,23 +34,18 @@ impl Runtime {
         }
         candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")));
         for root in candidates {
-            if root.join("assets/icon_bin_template.bin").is_file()
-                && root.join("tools/native/3dstool").is_file()
-            {
+            if root.join("assets/icon_bin_template.bin").is_file() {
                 return Ok(Self {
                     root: fs::canonicalize(root)?,
                 });
             }
         }
         anyhow::bail!(
-            "Cannot locate NSUI resources. Set NSUI_RESOURCE_DIR to the folder containing assets/ and tools/native/."
+            "Cannot locate NSUI resources. Import your local EXE with nsui import-resources, or set NSUI_RESOURCE_DIR to the folder containing assets/."
         )
     }
     pub fn asset(&self, name: &str) -> PathBuf {
         self.root.join("assets").join(name)
-    }
-    pub fn tool(&self, name: &str) -> PathBuf {
-        self.root.join("tools/native").join(name)
     }
     pub fn bytes(&self, name: &str) -> Result<Vec<u8>> {
         fs::read(self.asset(name)).with_context(|| format!("Missing NSUI resource: {name}"))
@@ -63,16 +57,10 @@ impl Runtime {
     pub fn doctor(&self) -> Result<Vec<String>> {
         let mut result = vec![];
         for name in ["3dstool", "makerom", "ctrtool", "bannertool"] {
-            let path = self.tool(name);
-            let output = Command::new(&path)
-                .arg("--help")
-                .output()
-                .with_context(|| format!("Cannot execute {}", path.display()))?;
-            ensure!(output.status.code().is_some(), "{name} crashed");
-            let b = fs::read(&path)?;
+            helper(name, &["--help".into()], &self.root)
+                .with_context(|| format!("Check Rust {name} implementation"))?;
             result.push(format!(
-                "{name}: runnable, SHA-256 {:x}",
-                Sha256::digest(&b)
+                "{name}: Rust implementation linked; no external executable"
             ));
         }
         let mut count = 0;
@@ -361,6 +349,8 @@ pub fn export(
     log("Verifying CIA content and NCCH hashes".into());
     let result = fs::read(work.join("result.cia")).context("makerom did not create a CIA")?;
     let cia = container::parse(&result, true)?;
+    nsui_ctrtool::inspect_cia(&result, true)
+        .context("Verify Rust-built CIA ticket/TMD metadata, content and filesystem hashes")?;
     ensure!(
         cia.title_id == format!("{:016X}", p.title_id()?),
         "Exported title ID does not match the project"
@@ -424,26 +414,24 @@ fn run(
     log: &mut dyn FnMut(String),
 ) -> Result<()> {
     log(format!("{tool} {}", args.join(" ")));
-    let out = Command::new(runtime.tool(tool))
-        .args(args)
-        .current_dir(work)
-        .output()
-        .with_context(|| format!("Run {tool}"))?;
-    let messages = format!(
-        "{}{}",
-        String::from_utf8_lossy(&out.stdout),
-        String::from_utf8_lossy(&out.stderr)
-    );
+    let _ = runtime;
+    let args: Vec<String> = args.iter().map(|s| (*s).to_owned()).collect();
+    let messages = helper(tool, &args, work).with_context(|| format!("Rust {tool}"))?;
     if !messages.trim().is_empty() {
         log(messages.trim().to_string());
     }
-    ensure!(
-        out.status.success(),
-        "{tool} failed ({}): {}",
-        out.status,
-        messages.trim()
-    );
     Ok(())
+}
+
+/// Invoke an in-process Rust port, without changing process-wide cwd.
+pub fn helper(name: &str, args: &[String], working_dir: &Path) -> Result<String> {
+    match name {
+        "3dstool" => nsui_3dstool::run(args, working_dir),
+        "makerom" => nsui_makerom::run(args, working_dir),
+        "bannertool" => nsui_bannertool::run(args, working_dir),
+        "ctrtool" => nsui_ctrtool::run(args, working_dir),
+        _ => anyhow::bail!("Unknown Rust helper: {name}"),
+    }
 }
 fn inject(p: &Project, r: &Runtime, e: Engine, data: &[u8], work: &Path) -> Result<()> {
     let dir = work.join("romfs");

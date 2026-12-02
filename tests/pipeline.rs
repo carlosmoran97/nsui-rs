@@ -5,7 +5,7 @@ use nsui::{
     project::Project,
 };
 use std::fs;
-use std::{path::Path, process::Command};
+use std::path::Path;
 
 fn fixture(platform: &str) -> Vec<u8> {
     match platform {
@@ -46,7 +46,7 @@ fn fixture(platform: &str) -> Vec<u8> {
     }
 }
 #[test]
-#[ignore = "Requires locally imported NSUI resources and native host tools"]
+#[ignore = "Requires locally imported NSUI resources"]
 fn native_pipeline_exports_and_detects_corruption() {
     let runtime = Runtime::discover(None).unwrap();
     let all = std::env::var_os("NSUI_TEST_ALL_ENGINES").is_some();
@@ -109,7 +109,7 @@ fn native_pipeline_exports_and_detects_corruption() {
     assert_eq!(count, if all { 44 } else { 6 });
 }
 
-fn verify_injected_files(runtime: &Runtime, p: &Project, cia: &[u8], root: &Path, layout: Layout) {
+fn verify_injected_files(_runtime: &Runtime, p: &Project, cia: &[u8], root: &Path, layout: Layout) {
     let ncch = container::first_content(cia).unwrap();
     let original = fs::read(&p.rom).unwrap();
     if layout == Layout::GbaVc {
@@ -131,16 +131,8 @@ fn verify_injected_files(runtime: &Runtime, p: &Project, cia: &[u8], root: &Path
         vec!["-xtf", "cxi", "content.cxi", "--romfs", "romfs.bin"],
         vec!["-xtf", "romfs", "romfs.bin", "--romfs-dir", "romfs"],
     ] {
-        let out = Command::new(runtime.tool("3dstool"))
-            .current_dir(&work)
-            .args(args)
-            .output()
-            .unwrap();
-        assert!(
-            out.status.success(),
-            "{}",
-            String::from_utf8_lossy(&out.stderr)
-        );
+        let args: Vec<String> = args.into_iter().map(str::to_owned).collect();
+        build::helper("3dstool", &args, &work).unwrap();
     }
     let dir = work.join("romfs");
     match layout {

@@ -4,7 +4,7 @@ use anyhow::Result;
 use clap::{Parser, Subcommand};
 use nsui::{
     build::{self, Runtime},
-    catalog, container,
+    catalog, container, import,
     project::Project,
     rom,
 };
@@ -16,7 +16,7 @@ use std::{fs, path::PathBuf};
     about = "NSUI — native Rust injector for macOS. Launch without arguments for the desktop app."
 )]
 struct Cli {
-    /// Resource root containing assets/ and tools/native/.
+    /// Resource root containing assets/.
     #[arg(long, global = true)]
     resources: Option<PathBuf>,
     #[command(subcommand)]
@@ -24,6 +24,12 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum Commands {
+    /// Import a local NSUI EXE's data directly in Rust, without .NET or ILSpy.
+    ImportResources {
+        executable: PathBuf,
+        #[arg(short, long, default_value = "assets")]
+        output: PathBuf,
+    },
     /// Inspect a ROM without changing it.
     Inspect {
         rom: PathBuf,
@@ -50,7 +56,7 @@ enum Commands {
     },
     /// Inspect a CIA and verify content and NCCH hashes.
     Verify { cia: PathBuf },
-    /// Check native tools and bundled resources.
+    /// Check linked Rust helpers and local resources.
     Doctor,
     /// List supported platforms and engine identifiers.
     Platforms,
@@ -60,6 +66,14 @@ enum Commands {
 fn main() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
+        Some(Commands::ImportResources { executable, output }) => {
+            let manifest = import::import(&executable, &output)?;
+            println!(
+                "Imported {} data resources into {}",
+                manifest.len(),
+                output.display()
+            );
+        }
         Some(Commands::Inspect { rom, platform }) => println!(
             "{}",
             serde_json::to_string_pretty(&rom::inspect(&rom, platform.as_deref())?)?

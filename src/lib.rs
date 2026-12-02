@@ -2,6 +2,7 @@ pub mod artwork;
 pub mod build;
 pub mod catalog;
 pub mod container;
+pub mod import;
 pub mod patch;
 pub mod project;
 pub mod rom;

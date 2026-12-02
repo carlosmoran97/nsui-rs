@@ -1,47 +1,67 @@
 {
   "date": "2026-12-01",
+  "version": "0.2.0",
   "target": "aarch64-apple-darwin",
-  "original_exe_unchanged": true,
-  "decompilation": {
-    "csharp_files": 251,
-    "csharp_lines": 204346
+  "subagents": {
+    "count": 4,
+    "assignments": [
+      "3dstool",
+      "makerom",
+      "bannertool",
+      "ctrtool"
+    ],
+    "source_available_for_all": true,
+    "decompilation_needed_for_helpers": false
   },
-  "full_engine_pipeline": {
-    "platforms": 22,
+  "workspace_tests": {
+    "passed": 31,
+    "failed": 0,
+    "ignored_reference_or_resource_tests": 8,
+    "log": "test-output/final-rust-tests.log"
+  },
+  "end_to_end": {
     "engine_exports_passed": 44,
-    "log": "test-output/pipeline-all.log",
+    "log": "test-output/rust-pipeline-all.log",
+    "runtime": "In-process Rust libraries only",
     "checks": [
-      "title ID",
-      "title version 2.3.4",
-      "content SHA-256",
-      "NCCH exheader and filesystem superblock hashes",
-      "corruption rejection",
-      "no output overwrite by default"
+      "title/version",
+      "CIA/TMD hashes",
+      "ticket/TMD metadata consistency",
+      "ExeFS section hashes",
+      "full IVFC RomFS tree",
+      "corruption rejection"
     ]
   },
-  "current_test_suite": {
-    "passed": true,
-    "tests": 8,
-    "engine_exports": 6,
-    "checks_include": [
-      "exact injected ROM bytes for each layout",
-      "ROM path",
-      "GBA footer",
-      "RetroArch button mapping",
-      "resolved standalone config templates"
-    ],
-    "log": "test-output/cargo-test.log"
+  "offline_builds": {
+    "empty_cargo_cache": true,
+    "empty_target_directory": true,
+    "vendored_dependencies": true,
+    "cargo_frozen": true,
+    "network_used_for_build": false,
+    "source_bundle_extracted_and_rebuilt": true,
+    "logs": [
+      "test-output/empty-cache-offline-build.log",
+      "test-output/offline-source-build.log",
+      "test-output/offline-source-doctor.log"
+    ]
+  },
+  "resource_import": {
+    "resources": 348,
+    "hashes_identical_to_reference": true,
+    "managed_runtime_required": false
   },
   "clippy": {
     "warnings": 0,
-    "all_targets": true,
-    "log": "test-output/clippy.log"
+    "workspace_all_targets": true
   },
-  "gui": {
-    "native_window_opened": true,
-    "artwork_preview_visible": true,
-    "native_file_picker_verified": true
+  "reference_comparisons": {
+    "base_cxi_identical": 38,
+    "makerom_signed_tmd_metadata": "byte identical",
+    "bannertool_png_wav_smdh_lz11": "byte identical",
+    "vorbis_fixtures": 5,
+    "vorbis_max_pcm_difference_lsb": 1
   },
   "hardware_tested": false,
-  "feature_parity": "Initial functional port; missing Windows workflows listed in README.md"
+  "scope": "Current NSUI unencrypted workflows; each helper README documents broader unsupported upstream commands",
+  "original_emulator_cores": "Remain local NSUI resource inputs, not rewritten emulators"
 }

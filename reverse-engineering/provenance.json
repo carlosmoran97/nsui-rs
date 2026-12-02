@@ -7,7 +7,7 @@
   "decompiler": "ILSpyCmd 9.1.0.7988 on local .NET 8.0.428 (ARM64)",
   "recovered_csharp_files": 251,
   "recovered_csharp_lines": 204346,
-  "tools": [
+  "legacy_reference_tools": [
     {
       "name": "makerom",
       "upstream": "https://github.com/3DSGuy/Project_CTR",
@@ -38,6 +38,44 @@
       "version_or_commit": "51dac927a4c43de769900d91fd3cb6142295263f",
       "arch": "arm64",
       "sha256": "603a2540afb223eb5621534ea5e212be9538f4c95bed29fa0c95c9cbe1e9fff3"
+    }
+  ],
+  "application_version": "0.2.0",
+  "runtime_helpers": "In-process Rust library implementations; no C/C++ helpers or OpenSSL dylibs",
+  "resource_import": "Direct Rust PE/.NET .resources reader; no execution or deserialization; 348 hashes match reference",
+  "offline_dependencies": {
+    "source": "vendor/",
+    "network": "disabled by .cargo/config.toml; build with cargo --frozen",
+    "requires": "Preinstalled Rust toolchain and platform system SDK/linker"
+  },
+  "rust_helpers": [
+    {
+      "name": "3dstool",
+      "source": "helpers/3dstool",
+      "source_files": 6,
+      "rust_source_sha256": "2d71373f3da72904a7f9d4a2d188cd8479759931e705414eb5ba41b903e39d8e",
+      "api": "run(args: &[String], working_dir: &Path) -> anyhow::Result<String>"
+    },
+    {
+      "name": "makerom",
+      "source": "helpers/makerom",
+      "source_files": 3,
+      "rust_source_sha256": "af6acb2e071eac85fec83f65e3cd8161a4ddc39f298e81d3d1ac3fdd9452c5fc",
+      "api": "run(args: &[String], working_dir: &Path) -> anyhow::Result<String>"
+    },
+    {
+      "name": "bannertool",
+      "source": "helpers/bannertool",
+      "source_files": 7,
+      "rust_source_sha256": "4afab2462729219bd9df40bd7a7b61db604de804d5af27a1b5f6da58742de4bd",
+      "api": "run(args: &[String], working_dir: &Path) -> anyhow::Result<String>"
+    },
+    {
+      "name": "ctrtool",
+      "source": "helpers/ctrtool",
+      "source_files": 2,
+      "rust_source_sha256": "f4fa6f1bef705bb7421b43ed390fbbcbd000fb9b424b7be52a0fd19d1a204ba2",
+      "api": "run(args: &[String], working_dir: &Path) -> anyhow::Result<String>"
     }
   ]
 }

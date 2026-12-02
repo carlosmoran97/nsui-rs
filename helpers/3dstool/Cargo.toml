@@ -1,0 +1,21 @@
+[package]
+name = "nsui-3dstool"
+version = "0.1.0"
+edition = "2024"
+description = "Pure Rust NCCH, ExeFS and IVFC RomFS reader/writer for NSUI"
+license = "MIT"
+
+[lib]
+name = "nsui_3dstool"
+
+[[bin]]
+name = "3dstool"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+sha2 = "0.10"
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+tempfile = "3.27"

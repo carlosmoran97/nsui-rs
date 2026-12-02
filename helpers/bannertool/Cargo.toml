@@ -1,0 +1,20 @@
+[package]
+name = "nsui-bannertool"
+version = "0.1.0"
+edition = "2024"
+description = "Pure Rust HOME Menu banner, CWAV, SMDH and LZ11 writer"
+license = "MIT"
+
+[lib]
+name = "nsui_bannertool"
+
+[[bin]]
+name = "bannertool"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[dev-dependencies]
+tempfile = "3.27"

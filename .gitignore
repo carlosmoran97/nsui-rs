@@ -4,6 +4,7 @@
 !/assets/fonts/
 !/assets/manifest.json
 /tools/native/
+/tools/rust/
 /tools/dotnet/
 /tools/dotnet-home/
 /tools/ilspy/
@@ -20,3 +21,7 @@
 .DS_Store
 __pycache__/
 *.pyc
+/helpers/*/target/
+/helpers/*/Cargo.lock
+/helpers/*/*.log
+/offline-source/

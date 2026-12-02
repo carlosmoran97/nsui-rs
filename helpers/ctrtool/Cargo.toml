@@ -1,0 +1,23 @@
+[package]
+name = "nsui-ctrtool"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Pure Rust inspector, verifier, and extractor for unencrypted 3DS formats"
+
+[lib]
+name = "nsui_ctrtool"
+
+[[bin]]
+name = "ctrtool"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+sha2 = "0.10"
+num-bigint = "0.4"
+nsui-3dstool = { path = "../3dstool" }
+tempfile = "3.27"
+
+[dev-dependencies]
+nsui-makerom = { path = "../makerom" }

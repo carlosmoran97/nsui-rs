@@ -1,10 +1,14 @@
 [package]
 name = "nsui"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Native macOS Rust port of the NSUI injection workflow"
 readme = "README.md"
 repository = "https://github.com/carlosmoran97/nsui-rs"
+
+[workspace]
+members = [".", "helpers/3dstool", "helpers/makerom", "helpers/bannertool", "helpers/ctrtool"]
+resolver = "2"
 
 [dependencies]
 anyhow = "1.0"
@@ -18,6 +22,10 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 eframe = { version = "0.33", default-features = false, features = ["default_fonts", "glow"] }
 rfd = "0.15"
 fontdue = "0.9"
+nsui-3dstool = { path = "helpers/3dstool" }
+nsui-makerom = { path = "helpers/makerom" }
+nsui-bannertool = { path = "helpers/bannertool" }
+nsui-ctrtool = { path = "helpers/ctrtool" }
 
 [profile.release]
 strip = true

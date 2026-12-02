@@ -1,0 +1,10 @@
+# All dependency sources are present in this checkout. Building must not reach
+# crates.io, GitHub, or any external service.
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "vendor"
+
+[net]
+offline = true
